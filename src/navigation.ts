@@ -2,15 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRouteMotion } from './route-motion';
 import { readSession, writeSession } from './session';
-export type Tab = 'home' | 'cards' | 'search';
+export type Tab = 'home' | 'cards' | 'events' | 'search';
 export type NavigationMotion = 'none' | 'tab' | 'forward' | 'back';
 export type NavState = { app: 'game-library'; tab: Tab; depth: number; sequence?: string[] };
-export const tabRoots: Tab[] = ['home','cards','search'];
+export const tabRoots: Tab[] = ['home','cards','events','search'];
 export function getPath() { return window.location.hash.slice(1) || 'home'; }
 export function readNav(): NavState {
   const saved=history.state as NavState | null;
   if(saved?.app==='game-library' && tabRoots.includes(saved.tab)) return saved;
-  const root=getPath(); return {app:'game-library',tab:tabRoots.includes(root as Tab) ? root as Tab : /^(card|image)\//.test(root) ? 'cards' : 'home',depth:0};
+  const root=getPath(); return {app:'game-library',tab:tabRoots.includes(root as Tab) ? root as Tab : /^(archive-events|archive-event)\//.test(root) ? 'events' : /^(card|image)\//.test(root) ? 'cards' : 'home',depth:0};
 }
 const positions=new Map<string,number>(readSession<[string,number][]>('positions',[]));
 function rememberPosition(key:string,value:number){

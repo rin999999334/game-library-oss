@@ -6,6 +6,7 @@ import './bottom-tabs.css';
 const items = [
   { tab: 'home', icon: 'home', label: 'ホーム' },
   { tab: 'cards', icon: 'folder', label: 'カード' },
+  { tab: 'events', icon: 'flag', label: 'マスイベ' },
   { tab: 'search', icon: 'search', label: '検索' },
 ] as const;
 type Drag = { id: number; x: number; y: number; step: number; origin: number; offset: number; moved: boolean };
@@ -31,7 +32,7 @@ export function BottomTabs({ active, onChange }: { active: Tab; onChange: (tab: 
       event.currentTarget.setPointerCapture(event.pointerId);
       event.currentTarget.dataset.dragging = 'true';
     }
-    current.offset = Math.max(0, Math.min(current.step*2, current.origin+dx));
+    current.offset = Math.max(0, Math.min(current.step*(items.length-1), current.origin+dx));
     event.currentTarget.style.setProperty('--tab-drag-x', `${current.offset}px`);
   };
   const end = (event: PointerEvent<HTMLElement>, cancelled = false) => {
@@ -48,7 +49,7 @@ export function BottomTabs({ active, onChange }: { active: Tab; onChange: (tab: 
       onPointerDown={event => {
         if (!event.isPrimary || event.button!==0) return;
         suppressClick.current=false;
-        const step=(event.currentTarget.clientWidth-8)/3;
+        const step=(event.currentTarget.clientWidth-8)/items.length;
         const origin=items.findIndex(item=>item.tab===selection)*step;
         drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,step,origin,offset:origin,moved:false};
       }}

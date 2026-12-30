@@ -1,3 +1,4 @@
+import { localArchive } from './build/local-archive.ts';
 import { readToolchain } from './scripts/lib/read-toolchain.mjs';
 import { readFileSync } from 'node:fs';
 import { toolchainFindings } from './scripts/lib/security-policy.mjs';
@@ -66,5 +67,5 @@ export default defineConfig(({ mode, command }) => {
   }
   const input: Record<string, string> = { app: resolve(import.meta.dirname, 'index.html') };
   if (mode !== 'demo') input.admin = resolve(import.meta.dirname, 'admin/index.html');
-  return { plugins: [react(), offlineShell()], build: { sourcemap: false, rolldownOptions: { input } } };
+  return { plugins: [react(), localArchive(), offlineShell()], build: { sourcemap: false, rolldownOptions: { input } } };
 });

@@ -20,6 +20,7 @@ export function GameIcon({eventId,name}:{eventId:string;name:string}) {
 
 export function Icon({name}:{name:string}) {
   const paths:Record<string,ReactNode>={
+    flag:<path d="M5 21V3m0 1c5-3 9 3 14 0v10c-5 3-9-3-14 0"/>,
     home:<path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/>,folder:<path d="M3 5h6l2 3h10v13H3z"/>,
     search:<><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></>,blog:<path d="M7 4h10v16H7zM10 8h4m-4 4h4m-4 4h4"/>,
     board:<path d="M4 5h16v12H9l-5 4zM8 9h8m-8 4h5"/>,sort:<path d="m3 9 4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5"/>,
