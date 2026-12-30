@@ -7,7 +7,7 @@ export type ArchiveData={public_event_id:string;docs:ArchiveDoc[];master_article
 export async function loadArchive(id:string,part='index',query:Record<string,string>={}):Promise<ArchiveData> {
  const meta=archiveFor(id);if(!meta)throw new Error('このゲームのアーカイブは準備中です。');
  const url=meta.endpoint+'?'+new URLSearchParams({part,...query});
- const data=await readArchiveJSON<ArchiveData>(url);
+ const data=import.meta.env?.DEV?await readArchiveJSON<ArchiveData>(url):await (await import('./archive-remote')).remoteArchive<ArchiveData>(id,part,query);
  if(data.public_event_id!==id||!Array.isArray(data.docs)||!Array.isArray(data.master_articles))throw new Error('アーカイブのゲームIDが一致しません。');
  return data;
 }

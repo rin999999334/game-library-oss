@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {archiveFor,archives,loadArchive,type ArchiveDoc,type RuleBlock} from './archive';
 import {loadEvents} from './api';
 import {useDebounced,useResource} from './hooks';
@@ -11,7 +11,8 @@ export function ArchiveLinks({id,nav}:{id:string;nav:Navigation}){
  if(!archiveFor(id))return null;
  return <section className="archive-links"><h2>アーカイブ</h2><div className="list"><ListRow title="ルール" onClick={()=>nav.go('archive-rule/'+id)}/><ListRow title="マスイベ" onClick={()=>nav.go('archive-events/'+id)}/><ListRow title="掲示板アーカイブ" onClick={()=>nav.go('archive-board/'+id)}/><ListRow title="カード" onClick={()=>nav.go('game-cards/'+id)}/></div></section>;
 }
-export function ArchiveGames({nav}:{nav:Navigation}){
+export function ArchiveGames(props:{nav:Navigation}){return import.meta.env.DEV?<ArchiveGamesContent {...props}/>:<Suspense fallback={<p role="status">読み込み中…</p>}><ArchiveAccess><ArchiveGamesContent {...props}/></ArchiveAccess></Suspense>;}
+function ArchiveGamesContent({nav}:{nav:Navigation}){
  const resource=useResource('events',loadEvents);
  const events=orderGames(resource.data??[]).filter(e=>e.id===archives[0].eventId);
  return <Status {...resource}>{events.map(e=><ArchiveEventGrid key={e.id} id={e.id} name={e.name} nav={nav}/>)}</Status>;
@@ -24,13 +25,16 @@ function ArchiveEventGrid({id,name,nav}:{id:string;name:string;nav:Navigation}){
 function Article({title,meta,html,blocks,source,footer}:{title:string;meta:string;html?:string;blocks?:RuleBlock[];source?:()=>void;footer?:React.ReactNode}){
  const body=useRef<HTMLDivElement>(null);const [toc,setToc]=useState<{id:string;title:string}[]>([]);
  useEffect(()=>{const headings=[...body.current!.querySelectorAll('h1,h2,h3,h4')];setToc(headings.map((h,i)=>{h.id='archive-heading-'+i;return{id:h.id,title:h.textContent??''};}));},[html,blocks]);
+ useEffect(()=>{if(!html||import.meta.env.DEV)return;let active=true;const urls:string[]=[];const images=[...body.current!.querySelectorAll<HTMLImageElement>('img[src^="/__archive/assets/"]')];const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const image=entry.target as HTMLImageElement;observer.unobserve(image);const key=image.getAttribute('src')!.split('/').at(-1)!;image.removeAttribute('src');void import('./archive-remote').then(m=>m.archiveImage(key)).then(url=>{if(active){urls.push(url);image.src=url}else URL.revokeObjectURL(url)}).catch(()=>{if(active)image.alt='画像は準備中です。'});}});images.forEach(image=>{image.style.minHeight='40px';observer.observe(image)});return()=>{active=false;observer.disconnect();urls.forEach(URL.revokeObjectURL)};},[html]);
  const first=blocks?.findIndex(b=>b.level===1&&b.text.startsWith('第一編'))??-1;
  return <article className="archive-article"><h2 className="archive-title">{title}</h2><div className="archive-byline"><span>{meta}</span>{source?<button onClick={source}>出典</button>:null}</div><details className="archive-toc"><summary>目次</summary><nav>{toc.map(h=><button key={h.id} onClick={()=>body.current?.querySelector('#'+h.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{h.title}</button>)}</nav></details>
  {html!==undefined?<div ref={body} className="archive-body" dangerouslySetInnerHTML={{__html:html}}/>:<div ref={body} className="archive-body">{blocks?.slice(Math.max(0,first)).map((b,i)=>b.level===1?<h2 key={i}>{b.text}</h2>:b.level===2?<h3 key={i}>{b.text}</h3>:b.level?<h4 key={i}>{b.text}</h4>:<p key={i}>{b.text.replace(/\\\n/g,'\n').replace(/\\([&@])/g,'$1')}</p>)}</div>}
  {footer}</article>;
 }
 function DocRow({doc,eventId,nav}:{doc:ArchiveDoc;eventId:string;nav:Navigation}){return <ListRow title={doc.title||'無題'} sub={(doc.medium==='board'?'#'+doc.external.split('/').at(-1)+' · '+doc.author:'ブログ')+' · '+doc.date} onClick={()=>nav.go('archive-source/'+eventId+'/'+doc.id)}/>;}
-export function ArchivePage({kind,eventId,extra,nav}:{kind:string;eventId:string;extra?:string;nav:Navigation}){
+const ArchiveAccess=lazy(()=>import('./ArchiveAccess'));
+export function ArchivePage(props:{kind:string;eventId:string;extra?:string;nav:Navigation}){return import.meta.env.DEV?<ArchivePageContent {...props}/>:<Suspense fallback={<p role="status">読み込み中…</p>}><ArchiveAccess><ArchivePageContent {...props}/></ArchiveAccess></Suspense>;}
+function ArchivePageContent({kind,eventId,extra,nav}:{kind:string;eventId:string;extra?:string;nav:Navigation}){
  const [query,setQuery]=useState(''),[limit,setLimit]=useState(40);
  const index=useResource('archive-index:'+eventId,()=>loadArchive(eventId));
  const part=kind==='archive-rule'?'rules':kind==='archive-source'?'doc':kind==='archive-board'?'board':'index';

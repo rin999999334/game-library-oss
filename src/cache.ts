@@ -1,4 +1,6 @@
 const MAX_KEYS = 160;
+let archiveGeneration=0;
+export function forgetArchives(){archiveGeneration++;for(const key of values.keys())if(key.startsWith('archive-'))values.delete(key);for(const key of pending.keys())if(key.startsWith('archive-'))pending.delete(key);}
 type Entry = { at: number; value: unknown };
 const values = new Map<string, Entry>(), pending = new Map<string, Promise<unknown>>();
 export function peek<T>(key: string): T | undefined {
@@ -12,7 +14,9 @@ export function cached<T>(key: string, request: () => Promise<T>): Promise<T> {
   if (hit !== undefined) return Promise.resolve(hit);
   const running = pending.get(key);
   if (running) return running as Promise<T>;
+  const generation=archiveGeneration;
   const promise = request().then(value => {
+    if(key.startsWith('archive-')&&generation!==archiveGeneration)return value;
     values.delete(key);
     values.set(key, { at: Date.now(), value });
     while (values.size > MAX_KEYS) values.delete(values.keys().next().value!);
