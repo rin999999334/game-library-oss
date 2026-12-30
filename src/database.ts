@@ -12,5 +12,5 @@ export type LinkRow = { id: string; person_id: string | null; event_id: string |
 type Table<Row> = { Row: Row; Insert: never; Update: never; Relationships: [] };
 export type Database = { public: {
   Tables: { events: Table<EventRow>; cards: Table<CardRow>; card_images: Table<ImageRow>; game_artwork: Table<GameArtworkRow>; people: Table<PersonRow>; participations: Table<ParticipationRow>; teams: Table<TeamRow>; roles: Table<RoleRow>; resource_links: Table<LinkRow>; person_names: Table<{person_id:string;name:string}>; dp_periods: Table<{id:string;code:string}>; dp_records: Table<{period_id:string;person_id:string;points:number}> };
-  Views: Record<string, never>; Functions: Record<string, never>; Enums: Record<string, never>; CompositeTypes: Record<string, never>;
+  Views: Record<string, never>; Functions: {read_game_archive:{Args:{game:string;section?:string;document?:string;query?:string;page_size?:number};Returns:unknown}}; Enums: Record<string, never>; CompositeTypes: Record<string, never>;
 } };
