@@ -40,3 +40,6 @@ dist-demo/
 *.swp
 *.swo
 *~
+
+# Internal archive data are served only by the local development plugin.
+.local-archive/
